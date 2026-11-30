@@ -1,6 +1,7 @@
 from django.shortcuts import render, get_object_or_404
 from .models import Articolo, Giornalista
-
+from django.db.models import Q
+import datetime
 
 def home(request):
     articoli = Articolo.objects.all()
@@ -17,15 +18,19 @@ def articoloDetailView(request, pk):
     context = {'articolo': articolo}
     return render(request, 'news/articolo_detail.html', context)
 
-def listaArticoli(request, pk=None):
-    if pk==None:
-        articoli = Articolo.objects.all()
-    else:
-        articoli = Articolo.objects.filter(giornalista_id=pk)
+def listaArticoli(request):
+    articoli = Articolo.objects.all()
     context = {
         'articoli': articoli,
     }
     return render(request, 'news/lista_articoli.html', context)
+
+def listaGiornalisti(request):
+    giornalisti = Giornalista.objects.all()
+    context = {
+        'giornalisti': giornalisti,
+    }
+    return render(request, 'news/lista_giornalisti.html', context)
 
 def queryBase(request):
     articoli_cognome = Articolo.objects.filter(giornalista__cognome='Rossi')
@@ -38,7 +43,7 @@ def queryBase(request):
     giornalisti_data = Giornalista.objects.filter(anno_di_nascita__gt=datetime.date(1990, 1, 1))
     articoli_del_giorno = Articolo.objects.filter(data=datetime.date(2023, 1, 1))
     articoli_periodo = Articolo.objects.filter(data__range=(datetime.date(2023, 1, 1), datetime.date(2023, 12, 31)))
-    giornalisti_nati = Giornalista.objects.filter(anno_di_nascita__lt=datetime.date(1980, 1, ))
+    giornalisti_nati = Giornalista.objects.filter(anno_di_nascita__lt=datetime.date(1980, 1, 1))
     articoli_giornalisti = Articolo.objects.filter(giornalista__in=giornalisti_nati)
     giornalista_giovane = Giornalista.objects.order_by('anno_di_nascita').first()
     giornalista_anziano = Giornalista.objects.order_by('-anno_di_nascita').first()
@@ -80,3 +85,17 @@ def queryBase(request):
         'articoli_con_not': articoli_con_not,
     }
     return render(request, "news/query.html", context)
+
+def giornalista_detail(request, pk=None):
+    if pk==None:
+        giornalista = Giornalista.objects.all()
+    else:
+        giornalista = get_object_or_404(Giornalista, pk=pk)
+        articoli = Articolo.objects.filter(giornalista = giornalista)
+    
+    context = {'giornalista': giornalista, "articoli": articoli}
+
+    return render(request, "news/giornalista_detail.html", context)
+
+def index_news(request):
+    return render(request, "news/index_news.html")
